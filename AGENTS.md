@@ -40,15 +40,20 @@ La comparaison des patronymes est **EXACTE**, au groupe de variantes près. La c
 par sous-chaîne est **interdite** : `"VERGNE" in "LAVERGNE"` est vrai et rattachait
 15 individus étrangers au fonds.
 
-### 2.2 Personnes vivantes
+### 2.2 Personnes peut-être en vie
 
-Le fonds publié contient des personnes vraisemblablement vivantes (12 individus nés entre
-1951 et 1994). **C'est une décision assumée du propriétaire.**
+**Décision du propriétaire du 29 décembre 2026**, alignée sur la généalogie principale
+(`../../CLAUDE.md`). Elle remplace la décision antérieure, qui les laissait publiées.
 
-- **N'ajoutez aucun filtre** de confidentialité, d'anonymisation ou de masquage.
-- **Ne retirez pas** un filtre existant s'il en apparaissait un.
-- Toute évolution sur ce point exige une **décision explicite du propriétaire**, pas une
-  initiative d'agent, dans un sens comme dans l'autre.
+- Une personne peut-être en vie **ne figure pas sur la page publique** : ni nom, ni date, ni
+  lieu, ni acte, y compris dans le GEDCOM téléchargeable.
+- **Critère** : aucun décès connu, et rien ne prouve une naissance il y a plus de 120 ans, ni sa
+  propre date, ni celles de ses parents ou de ses enfants. Le doute profite à la personne.
+  Au 29 décembre 2026, 26 personnes sont concernées, dont une sans aucune date.
+- Le filtre est dans `src/genealogy/privacy.py`, et l'invariant `INV-10` contrôle la page produite.
+- La base et l'API **locales** les conservent. Ne publiez donc jamais un export de l'API.
+- Pour faire figurer une personne décédée, renseignez son décès dans le fonds.
+- N'assouplissez ni le filtre ni `INV-10` sans décision explicite du propriétaire.
 
 ### 2.3 Parenté spirituelle
 
@@ -76,6 +81,7 @@ duplique une source de vérité et sera rejeté par les invariants.
 | Écriture du GEDCOM exporté | `src/export/gedcom.py` |
 | Schéma de données | `src/core/models.py` puis `src/database/models.py` |
 | Migration de base | `src/database/engine.py` (`_ensure_columns`) |
+| Personnes peut-être en vie : critère et retrait | `src/genealogy/privacy.py` |
 | Endpoints HTTP | `src/api/main.py` |
 | Page publique | `scripts/build_standalone.py` — **jamais `index.html` à la main** |
 | Un nouvel invariant à faire respecter | `scripts/check_invariants.py` |
@@ -96,18 +102,18 @@ les avoir passées.
 ```
 
 ```bash
-CERTUS_GEDCOM_PATH="D:/drivefl/gene/2022/2026-02_export.ged" .venv/Scripts/python.exe -m scripts.build_standalone
+CERTUS_GEDCOM_PATH="../../99_Archives/2026-12-29_Retours_Drive/01_Doublons/Exports_GEDCOM_Doublons/2026-02_export.ged" .venv/Scripts/python.exe -m scripts.build_standalone
 ```
 
 Repères actuels, à ne pas dégrader :
 
 | Indicateur | Valeur de référence |
 |---|---|
-| Tests | **118 passés, < 20 s** |
-| Invariants | **9 sur 9 respectés** |
-| Individus consolidés | 233 |
-| Liens de filiation | 316 |
-| Actes | 293 |
+| Tests | **180 passés, 1 ignoré sans la photo de test, environ 25 s** |
+| Invariants | **10 sur 10 respectés** |
+| Individus consolidés | 233 dans le fonds, 207 sur la page |
+| Liens de filiation | 316 dans le fonds, 271 sur la page |
+| Actes | 293 dans le fonds, 267 sur la page |
 | Graphe acyclique | **oui, 0 cycle** |
 | Xrefs GEDCOM invalides | **0** |
 

@@ -190,9 +190,8 @@ Documentation interactive générée par FastAPI : <http://localhost:8000/docs>.
 python scripts/build_standalone.py
 ```
 
-Le script relit la base, reconstruit l'arbre et réécrit les artefacts publiés
-`vergne_genealogy_standalone.html` et `index.html`. Ces deux fichiers sont
-**volontairement versionnés** : ils constituent le site GitHub Pages.
+Le script relit la base, en retire les personnes peut-être en vie, reconstruit l'arbre et réécrit
+`index.html`. Ce fichier est **volontairement versionné** : il constitue le site GitHub Pages.
 
 La veille quotidienne complète (recherche en ligne, puis régénération) :
 

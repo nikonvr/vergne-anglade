@@ -19,17 +19,16 @@ rappel, destiné aux outils qui chargent `CLAUDE.md` automatiquement.
 - `VERGNES` est une variante de `VERGNE` ; `JEHL` et `IEHL` sont le même nom.
 - `LAVERGNE` et `LEVERGNE` sont des familles **distinctes**, exclues du fonds.
 - Comparaison des patronymes **exacte** — jamais par sous-chaîne.
-- Les **personnes vivantes restent publiées** : n'ajoutez aucun filtre d'anonymisation.
+- Les **personnes peut-être en vie ne figurent pas sur la page publique** (décision du 29 décembre 2026) :
+  n'assouplissez ni `src/genealogy/privacy.py` ni l'invariant `INV-10`.
 - Un **parrain ou témoin ne crée jamais de filiation**.
 
 ## Avant de conclure une tâche
 
-```bash
-.venv/Scripts/python.exe -m pytest -q && .venv/Scripts/python.exe scripts/check_invariants.py
-```
+Exécutez les trois commandes du § 4 d'[AGENTS.md](AGENTS.md), dans l'ordre : tests, invariants, construction de la page.
 
-Références à ne pas dégrader : **118 tests en moins de 20 s**, **9 invariants sur 9**,
-233 individus, 316 liens, graphe acyclique, 0 xref GEDCOM invalide.
+Références à ne pas dégrader : **180 tests en 25 s environ**, **10 invariants sur 10**,
+233 individus et 316 liens dans le fonds, 207 et 271 sur la page, graphe acyclique, 0 xref GEDCOM invalide.
 
 ## Pièges immédiats
 

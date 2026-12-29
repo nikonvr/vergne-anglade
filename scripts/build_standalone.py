@@ -22,6 +22,7 @@ from src.database.models import DBAct, DBPerson  # noqa: E402
 from src.database.repository import ActRepository  # noqa: E402
 from src.export.gedcom import GedcomExporter  # noqa: E402
 from src.genealogy.builder import TreeBuilder  # noqa: E402
+from src.genealogy.privacy import withhold_possibly_living  # noqa: E402
 from src.genealogy.variants import BRANCH_SURNAMES  # noqa: E402
 from src.parser.gedcom_importer import GedcomImporter  # noqa: E402
 
@@ -93,6 +94,11 @@ def build_standalone_html() -> Path:
 
     with db.get_session() as session:
         stored_acts = ActRepository(session).get_all_acts()
+
+    # Filtre placé AVANT la construction de l'arbre : tout ce que la page contient (cartes,
+    # tableau, actes, effectifs et GEDCOM téléchargeable) en découle. La base locale, elle,
+    # reste complète.
+    stored_acts, _ = withhold_possibly_living(stored_acts)
 
     builder = TreeBuilder()
     tree = builder.process_acts(stored_acts)
@@ -315,7 +321,8 @@ def build_standalone_html() -> Path:
                     <h2 class="text-xl font-bold">Espace généalogique de la branche {surnames_label}</h2>
                     <p class="mt-1 text-sm text-brand-100 leading-relaxed">
                         Cette page présente {node_count} individus consolidés et {edge_count} liens de filiation,
-                        reconstitués à partir de {act_count} actes du fonds familial.
+                        reconstitués à partir de {act_count} actes du fonds familial. Les personnes peut-être encore en vie
+                        n'y figurent pas.
                     </p>
                     <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                         <div class="bg-white/10 p-3 rounded-lg border border-white/10">

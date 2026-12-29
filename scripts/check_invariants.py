@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import re
 import sys
 import tokenize
@@ -23,6 +24,10 @@ from pathlib import Path
 from typing import Callable, Iterable, List
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.genealogy.privacy import Vital, latest_year, possibly_living  # noqa: E402
+
 SOURCE_DIRS = ("src", "scripts")
 PUBLIC_PAGE = PROJECT_ROOT / "index.html"
 
@@ -356,6 +361,41 @@ def check_public_page_has_no_invention() -> List[Violation]:
     ]
 
 
+# ----------------------------------------------- INV-10 aucune personne peut-être en vie
+def _page_data(page: str, name: str) -> list[dict] | None:
+    match = re.search(rf"^\s*const {name} = (\[.*\]);$", page, re.MULTILINE)
+    return json.loads(match.group(1)) if match else None
+
+
+def check_public_page_withholds_living() -> List[Violation]:
+    """Contrôle la page elle-même, et non le code du filtre : c'est elle qui est publiée."""
+    page = read_page()
+    if page is None:
+        return []
+    nodes, edges = _page_data(page, "NODES"), _page_data(page, "EDGES")
+    if not nodes or edges is None:
+        return [Violation("index.html", "données NODES ou EDGES illisibles : contrôle impossible.")]
+    people = {
+        node["id"]: Vital(
+            born_by=latest_year(node["birth_date"]),
+            died_by=latest_year(node["death_date"]),
+            deceased=bool(node["death_date"]),
+        )
+        for node in nodes
+    }
+    exposed = possibly_living(people, [(e["source_id"], e["target_id"]) for e in edges])
+    if not exposed:
+        return []
+    # Identifiants seulement : ce rapport s'affiche dans les journaux publics de la CI.
+    return [
+        Violation(
+            "index.html",
+            f"{len(exposed)} personne(s) peut-être en vie ({', '.join(sorted(exposed))}). "
+            "Régénérez la page avec scripts/build_standalone.py.",
+        )
+    ]
+
+
 # ------------------------------------------------------------------------- registre
 INVARIANTS: List[Invariant] = [
     Invariant(
@@ -411,6 +451,12 @@ INVARIANTS: List[Invariant] = [
         "Page publique sans invention",
         "La page affichait « 100% Vérifié » et des effectifs figés, même sur un arbre vide.",
         check_public_page_has_no_invention,
+    ),
+    Invariant(
+        "INV-10",
+        "Aucune personne peut-être en vie sur la page",
+        "La page publiait les dates et lieux de naissance de personnes nées jusqu'en 1994.",
+        check_public_page_withholds_living,
     ),
 ]
 
